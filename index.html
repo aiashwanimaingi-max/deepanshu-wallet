@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#10151d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Wallet">
+<title>Deepanshu Wallet</title>
+<style>
+:root{--bg:#10151d;--card:#1a212c;--line:#2c3644;--text:#edf1f6;--dim:#a3afbe;--acc:#f2c14e;--in:#6fd3a0;--out:#ff9b8a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif}
+.wrap{max-width:560px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 10px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#1b1505;font-weight:650}
+.danger{color:var(--out)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.dim{color:var(--dim);font-size:14px}
+.num{font-variant-numeric:tabular-nums}
+.big{font-size:34px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.three b{display:block;font-size:16px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.in{color:var(--in)}.out{color:var(--out)}
+.month{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.bar{margin:10px 0}.bar div:first-child{display:flex;justify-content:space-between;font-size:15px}
+.track{height:7px;background:var(--line);border-radius:4px;margin-top:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--acc)}
+label{display:block;font-size:14px;color:var(--dim);margin-bottom:12px}
+input,select{display:block;width:100%;min-width:0;min-height:46px;margin-top:4px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;-webkit-appearance:none;appearance:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:650}
+.day{font-size:14px;color:var(--dim);margin:14px 0 2px}
+.row{display:flex;width:100%;justify-content:space-between;gap:12px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0}
+.row span{min-width:0;overflow-wrap:anywhere}.row small{display:block;color:var(--dim);font-size:13px}.row b{white-space:nowrap}
+.stack{display:grid;gap:10px}
+.msg{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:528px;margin:auto;background:#eef2f7;color:#10151d;padding:12px 16px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.msg button{background:none;border:0;color:#10151d;text-decoration:underline;font-weight:650}
+.err{color:var(--out);font-size:14px;min-height:20px}
+svg{display:block;width:100%;max-width:330px;margin:6px auto}
+.tr{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}.tr:last-child{border:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<main id="home">
+  <header><h1>Deepanshu Wallet</h1><button id="toMoon">Moon house</button></header>
+  <div class="card">
+    <div class="dim">Balance in wallet</div>
+    <div class="big num" id="bal"></div>
+    <div class="three num">
+      <div><span class="dim">Cash</span><b id="bCash"></b></div>
+      <div><span class="dim">Online</span><b id="bOnline"></b></div>
+      <div><span class="dim">Spent today</span><b id="today"></b></div>
+    </div>
+  </div>
+  <div class="two"><button class="pri" id="addOut">Add expense</button><button id="addIn">Add money</button></div>
+  <div class="card">
+    <div class="month"><button id="prev" aria-label="Previous month">‹</button><b id="mName"></b><button id="next" aria-label="Next month">›</button></div>
+    <div class="two num" style="margin:0"><div><span class="dim">Spent</span><br><b class="out" id="mOut"></b></div><div><span class="dim">Money added</span><br><b class="in" id="mIn"></b></div></div>
+    <div id="cats"></div>
+  </div>
+  <div class="card">
+    <h2>Entries</h2>
+    <input id="q" type="search" placeholder="Search this month" aria-label="Search this month">
+    <div id="list"></div>
+  </div>
+  <div class="card stack">
+    <h2 style="margin:0">Backup</h2>
+    <div class="dim" id="bk"></div>
+    <button id="save">Save backup file</button>
+    <button id="load">Restore from backup</button>
+    <button id="csv">Download all entries for Excel</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+  <p class="dim" style="text-align:center">Update 1 · 1 Jan 2027</p>
+</main>
+
+<main id="form" hidden>
+  <header><h1 id="fTitle"></h1><button class="back">Back</button></header>
+  <form class="card" id="f" novalidate>
+    <label>Amount (₹)<input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" style="font-size:26px;font-weight:650"></label>
+    <div class="seg" role="group" aria-label="Paid by"><button type="button" data-m="Cash">Cash</button><button type="button" data-m="Online">Online</button></div>
+    <label id="catL">Category<select id="cat"></select></label>
+    <label>Note<input id="note" maxlength="120" autocomplete="off" placeholder="Optional"></label>
+    <label>Date<input id="date" type="date"></label>
+    <div class="err" id="err" role="alert"></div>
+    <div class="stack"><button class="pri">Save</button><button type="button" class="danger" id="del">Delete entry</button></div>
+  </form>
+</main>
+
+<main id="moon" hidden>
+  <header><h1>Moon house</h1><button class="back">Back</button></header>
+  <div class="card"><div id="now"></div><div id="chart"></div></div>
+  <div class="card">
+    <h2>Birth details</h2>
+    <label>Count houses from<select id="base"><option value="rashi">Janma rashi (birth Moon sign)</option><option value="lagna">Lagna (ascendant)</option></select></label>
+    <label>Janma rashi<select id="rashi"></select></label>
+    <label>Lagna<select id="lagna"></select></label>
+    <details><summary class="dim" style="min-height:44px;cursor:pointer">Don't know the janma rashi? Find it from birth time</summary>
+      <label style="margin-top:8px">Birth date<input id="bd" type="date"></label>
+      <label>Birth time (India)<input id="bt" type="time"></label>
+      <div class="err" id="berr" role="alert"></div>
+      <button id="find">Find janma rashi</button>
+    </details>
+  </div>
+  <div class="card"><h2>Coming changes</h2><div id="trans"></div></div>
+  <p class="dim">Moon sign uses the sidereal (Lahiri) zodiac; times are Indian time. House meanings are traditional jyotish belief.</p>
+</main>
+</div>
+<div class="msg" id="msg" role="status" hidden></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---------- storage: two copies (localStorage + IndexedDB), newest wins ---------- */
+const KEY='deepanshuWallet.v1';
+let S={rev:0,entries:[],moon:{base:'rashi',rashi:'',lagna:''},backup:''};
+const idb=new Promise(r=>{try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+async function dbGet(){const d=await idb;if(!d)return null;return new Promise(r=>{const q=d.transaction('s').objectStore('s').get('data');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}
+async function dbPut(t){const d=await idb;if(!d)return false;return new Promise(r=>{try{const x=d.transaction('s','readwrite');x.objectStore('s').put(t,'data');x.oncomplete=()=>r(true);x.onerror=x.onabort=()=>r(false)}catch(e){r(false)}})}
+function lsGet(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+function parse(t){try{const o=JSON.parse(t);return valid(o)?o:null}catch(e){return null}}
+function valid(o){return !!o&&Array.isArray(o.entries)&&o.entries.every(e=>e&&typeof e.id==='string'&&['in','out'].includes(e.type)&&Number.isSafeInteger(e.p)&&e.p>0&&['Cash','Online'].includes(e.mode)&&/^\d{4}-\d\d-\d\d$/.test(e.date))}
+async function newest(){const a=parse(lsGet()),b=parse(await dbGet());return !a?b:!b?a:(b.rev>a.rev?b:a)}
+let queue=Promise.resolve();
+/* apply a change to the newest stored data, save, read back; true only if confirmed */
+function commit(change){
+  const job=queue.then(async()=>{
+    const cur=await newest()||S;
+    const n=JSON.parse(JSON.stringify(cur));change(n);n.rev=(cur.rev||0)+1;
+    const t=JSON.stringify(n);
+    let ok=false;try{localStorage.setItem(KEY,t);ok=lsGet()===t}catch(e){}
+    if(await dbPut(t)&&await dbGet()===t)ok=true;
+    if(ok){S=n}
+    render();return ok;
+  });
+  queue=job.catch(()=>{});return job.catch(()=>false);
+}
+/* ---------- wallet ---------- */
+const CATS=['Food','Petrol','Travel','Shopping','Bills','Recharge','Health','Family','Gifts','Other'];
+const inr=p=>{const a=Math.abs(p);return (p<0?'−':'')+'₹'+(a/100).toLocaleString('en-IN',{minimumFractionDigits:a%100?2:0,maximumFractionDigits:2})};
+const ist=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+const todayS=()=>ist(new Date());
+const dayName=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+let ym=todayS().slice(0,7),edit=null,type='out',mode='Cash';
+const sum=(a,f)=>a.reduce((t,e)=>t+(f(e)?e.p:0),0);
+function render(){
+  const E=S.entries,net=m=>sum(E,e=>e.type==='in'&&e.mode===m)-sum(E,e=>e.type==='out'&&e.mode===m);
+  const c=net('Cash'),o=net('Online');
+  $('bal').textContent=inr(c+o);$('bCash').textContent=inr(c);$('bOnline').textContent=inr(o);
+  $('today').textContent=inr(sum(E,e=>e.type==='out'&&e.date===todayS()));
+  $('mName').textContent=new Date(ym+'-15T12:00:00Z').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});
+  $('next').disabled=ym>=todayS().slice(0,7);$('next').style.opacity=$('next').disabled?.35:1;
+  const M=E.filter(e=>e.date.startsWith(ym)),out=sum(M,e=>e.type==='out');
+  $('mOut').textContent=inr(out);$('mIn').textContent=inr(sum(M,e=>e.type==='in'));
+  const by={};M.forEach(e=>{if(e.type==='out')by[e.cat]=(by[e.cat]||0)+e.p});
+  $('cats').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><div><span>${esc(k)}</span><span class="num">${inr(v)}</span></div><div class="track"><i style="width:${v/out*100}%"></i></div></div>`).join('');
+  const q=$('q').value.trim().toLowerCase();
+  const L=M.filter(e=>!q||[e.cat,e.note,e.mode,e.p/100].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+  let d='',h='';
+  L.forEach(e=>{if(e.date!==d){d=e.date;h+=`<div class="day">${dayName(d)}</div>`}
+    h+=`<button class="row" data-id="${esc(e.id)}"><span>${esc(e.note||e.cat)}<small>${esc(e.note?e.cat+' · ':'')}${e.mode}</small></span><b class="num ${e.type}">${e.type==='in'?'+':'−'}${inr(e.p)}</b></button>`});
+  $('list').innerHTML=h||`<p class="dim">${q?'Nothing matches this search.':'No entries this month. Tap “Add expense” to start.'}</p>`;
+  $('bk').textContent='Entries are kept only on this phone. '+(S.backup?'Last backup: '+dayName(S.backup)+'.':'No backup saved yet.');
+}
+function show(v){['home','form','moon'].forEach(x=>$(x).hidden=x!==v);scrollTo(0,0);if(v==='moon')moonRender()}
+function go(v){history.pushState(v,'');show(v)}
+addEventListener('popstate',()=>show('home'));
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>history.back());
+function setMode(m){mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function openForm(t,e){
+  edit=e||null;type=t;
+  $('fTitle').textContent=(e?'Edit ':'Add ')+(t==='out'?'expense':'money');
+  $('amt').value=e?e.p/100:'';$('note').value=e?e.note:'';
+  $('date').value=e?e.date:todayS();$('date').max=todayS();
+  $('cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');$('cat').value=e&&t==='out'?e.cat:CATS[0];
+  $('catL').hidden=t==='in';$('del').hidden=!e;$('err').textContent='';setMode(e?e.mode:'Cash');
+  go('form');if(!e)$('amt').focus();
+}
+$('addOut').onclick=()=>openForm('out');$('addIn').onclick=()=>openForm('in');
+$('list').onclick=ev=>{const b=ev.target.closest('[data-id]');if(b){const e=S.entries.find(x=>x.id===b.dataset.id);if(e)openForm(e.type,e)}};
+let busy=false;
+$('f').onsubmit=async ev=>{
+  ev.preventDefault();if(busy)return;
+  const raw=$('amt').value.replace(/[,\s₹]/g,''),p=Math.round(Number(raw)*100),date=$('date').value;
+  if(!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(raw)||!(p>0)||p>1e12){$('err').textContent='Enter the amount in numbers, for example 250.';return}
+  if(!date||date>todayS()){$('err').textContent='Choose today or an earlier date.';return}
+  const e={id:edit?edit.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),type,p,mode,cat:type==='in'?'Money added':$('cat').value,note:$('note').value.trim(),date,at:edit?edit.at:Date.now()};
+  busy=true;
+  const ok=await commit(s=>{const i=s.entries.findIndex(x=>x.id===e.id);i<0?s.entries.push(e):s.entries[i]=e});
+  busy=false;
+  if(!ok){$('err').textContent='Not saved: this phone did not allow storage. Turn off Private Browsing and try again.';return}
+  ym=date.slice(0,7);$('q').value='';render();history.back();toast('Saved '+inr(p)+' · '+mode);
+};
+$('del').onclick=async()=>{
+  if(busy)return;busy=true;const e=edit,ok=await commit(s=>{s.entries=s.entries.filter(x=>x.id!==e.id)});busy=false;
+  if(!ok){$('err').textContent='Could not delete. Try again.';return}
+  history.back();toast('Deleted '+inr(e.p),'Undo',async()=>toast(await commit(s=>{if(!s.entries.some(x=>x.id===e.id))s.entries.push(e)})?'Entry is back':'Could not undo'));
+};
+let tt;function toast(t,a,fn){clearTimeout(tt);const m=$('msg');m.textContent=t;m.hidden=false;if(a){const b=document.createElement('button');b.textContent=a;b.onclick=fn;m.append(b)}tt=setTimeout(()=>m.hidden=true,a?8000:3000)}
+const shift=n=>{const d=new Date(ym+'-15T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);ym=d.toISOString().slice(0,7);render()};
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('q').oninput=render;
+/* ---------- backup ---------- */
+function download(name,text,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+/* share sheet on iPhone, plain download elsewhere; false = cancelled */
+async function give(name,text,mime){
+  const f=new File([text],name,{type:mime});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return false}
+  }
+  download(name,text,mime);return true;
+}
+$('save').onclick=async()=>{if(await give('deepanshu-wallet-backup-'+todayS()+'.json',JSON.stringify(S),'application/json')){const d=todayS();await commit(s=>{s.backup=d});toast('Backup file made')}};
+$('csv').onclick=()=>{
+  if(!S.entries.length)return toast('No entries yet');
+  const q=v=>{v=String(v);if(/^[=+\-@\t]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const r=[...S.entries].sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at).map(e=>[e.date,e.type==='in'?'Money added':'Expense',e.cat,e.note,e.mode].map(q).join(',')+','+(e.p/100).toFixed(2));
+  give('deepanshu-wallet-'+todayS()+'.csv','\ufeffDate,Type,Category,Note,Paid by,Amount\r\n'+r.join('\r\n'),'text/csv');
+};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];$('file').value='';if(!f)return;
+  const o=parse(await f.text());if(!o)return toast('This is not a wallet backup file');
+  let n=0;
+  const ok=await commit(s=>{const have=new Set(s.entries.map(e=>e.id));o.entries.forEach(e=>{if(!have.has(e.id)){have.add(e.id);s.entries.push({id:e.id,type:e.type,p:e.p,mode:e.mode,cat:String(e.cat||'Other'),note:String(e.note||''),date:e.date,at:+e.at||0});n++}});
+    if(o.moon&&!s.moon.rashi&&!s.moon.lagna)s.moon={base:o.moon.base==='lagna'?'lagna':'rashi',rashi:okSign(o.moon.rashi),lagna:okSign(o.moon.lagna)}});
+  toast(ok?n+(n===1?' entry':' entries')+' added from backup':'Could not restore');
+};
+/* ---------- moon ---------- */
+const okSign=v=>/^(\d|1[01])$/.test(String(v))?String(v):'';
+const SIGN=['Aries (Mesh · मेष)','Taurus (Vrishabh · वृषभ)','Gemini (Mithun · मिथुन)','Cancer (Kark · कर्क)','Leo (Simha · सिंह)','Virgo (Kanya · कन्या)','Libra (Tula · तुला)','Scorpio (Vrishchik · वृश्चिक)','Sagittarius (Dhanu · धनु)','Capricorn (Makar · मकर)','Aquarius (Kumbh · कुंभ)','Pisces (Meen · मीन)'];
+const NAK=['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishta','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'];
+const HOUSE=['Self and mood','Money and family','Courage and siblings','Home and mother','Children and learning','Rivals, illness and debts','Partner and partnership','Obstacles and sudden trouble','Luck and father','Work and name','Gains and friends','Expenses and travel'];
+const GOOD=[1,3,6,7,10,11],CARE=[4,8,12];
+const T=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759]];
+/* sidereal (Lahiri) longitude of the Moon in degrees, ms = UTC milliseconds */
+function moonLon(ms){
+  const t=((ms/1000+69)/86400-10957.5)/36525,R=Math.PI/180,sn=x=>Math.sin(x*R);
+  const L=218.3164477+481267.88123421*t-.0015786*t*t,D=297.8501921+445267.1114034*t-.0018819*t*t,M=357.5291092+35999.0502909*t-.0001536*t*t,N=134.9633964+477198.8675055*t+.0087414*t*t,F=93.272095+483202.0175233*t-.0036539*t*t,E=1-.002516*t;
+  let s=3958*sn(119.75+131.849*t)+1962*sn(L-F)+318*sn(53.09+479264.29*t);
+  for(const [d,m,n,f,c] of T)s+=c*Math.pow(E,Math.abs(m))*sn(d*D+m*M+n*N+f*F);
+  const ay=23.857092+1.396971*t+.0003086*t*t;
+  return (((L+s/1e6-ay)%360)+360)%360;
+}
+const signAt=ms=>Math.floor(moonLon(ms)/30);
+function nextChange(ms){const s=signAt(ms);let a=ms,b=ms;do{a=b;b+=36e5}while(signAt(b)===s);while(b-a>1000){const m=(a+b)/2;signAt(m)===s?a=m:b=m}return b}
+const when=ms=>new Date(ms).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+function chart(house,sign,base){
+  const P=[[150,75],[75,32],[32,75],[75,150],[32,225],[75,268],[150,225],[225,268],[268,225],[225,150],[268,75],[225,32]];
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="Kundli chart with the Moon in house ${house}"><g fill="none" stroke="#66758a" stroke-width="1.5"><rect x="1" y="1" width="298" height="298"/><path d="M1 1L299 299M299 1L1 299M150 1L299 150L150 299L1 150Z"/></g>`+
+  P.map(([x,y],i)=>{const on=i+1===house;return (on?`<circle cx="${x}" cy="${y}" r="21" fill="#f2c14e"/>`:'')+`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${on?13:15}" font-weight="${on?700:400}" fill="${on?'#1b1505':'#a3afbe'}">${on?'Moon':i+1}</text>`}).join('')+'</svg>';
+}
+function moonRender(){
+  const m=S.moon,now=Date.now(),l=moonLon(now),s=Math.floor(l/30),b=m.base==='lagna'?m.lagna:m.rashi,set=b!=='',H=x=>(x-Number(b)+12)%12+1;
+  $('base').value=m.base;$('rashi').value=m.rashi;$('lagna').value=m.lagna;
+  const nx=nextChange(now),h=set?H(s):0;
+  $('now').innerHTML=(set?`<div class="dim">Moon is now in house</div><div class="big">${h}</div><div>${HOUSE[h-1]}</div><p style="margin:8px 0;color:${GOOD.includes(h)?'var(--in)':CARE.includes(h)?'var(--out)':'var(--text)'}">${GOOD.includes(h)?'Traditionally a good house':CARE.includes(h)?'Traditionally a house for extra care':'Traditionally a middling house'}</p>`:`<p style="margin-top:0"><b>Choose ${m.base==='lagna'?'the lagna':'the janma rashi'} below to see the house.</b></p>`)+
+   `<div>${SIGN[s]}, ${Math.floor(l%30)}°</div><div class="dim">Nakshatra: ${NAK[Math.floor(l/(360/27))]}<br>Stays in this sign until ${when(nx)}</div>`;
+  $('chart').innerHTML=set?chart(h):'';
+  let x=nx,o='';for(let i=0;i<12;i++){const q=signAt(x+2000);o+=`<div class="tr"><span>${when(x)}<br><span class="dim">${SIGN[q]}</span></span>${set?`<b>House ${H(q)}</b>`:''}</div>`;x=nextChange(x+2000)}
+  $('trans').innerHTML=o;
+}
+['rashi','lagna'].forEach(k=>$(k).innerHTML='<option value="">Choose</option>'+SIGN.map((s,i)=>`<option value="${i}">${s}</option>`).join(''));
+['base','rashi','lagna'].forEach(k=>$(k).onchange=async()=>{const v=$(k).value;if(!await commit(s=>{s.moon[k]=v}))toast('Could not save');moonRender()});
+$('find').onclick=async()=>{
+  const d=$('bd').value,t=$('bt').value;if(!d||!t){$('berr').textContent='Enter both birth date and time.';return}
+  $('berr').textContent='';const l=moonLon(Date.parse(d+'T'+t+':00+05:30')),r=Math.floor(l/30),edge=Math.min(l%30,30-l%30)<.3;
+  const ok=await commit(s=>{s.moon.rashi=String(r);s.moon.base='rashi'});moonRender();
+  if(edge)$('berr').textContent='The Moon was changing sign close to this time. Please match it with the kundli.';
+  toast(ok?'Janma rashi: '+SIGN[r]:'Could not save');
+};
+$('toMoon').onclick=()=>go('moon');
+setInterval(()=>{if(!document.hidden&&!$('moon').hidden&&document.activeElement.tagName!=='SELECT')moonRender()},60000);
+async function refresh(){const n=await newest();if(n&&n.rev>=S.rev)S=n;render();if(!$('moon').hidden)moonRender()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+addEventListener('storage',e=>{if(e.key===KEY)refresh()});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+history.replaceState('home','');render();refresh();
+</script>
+</body>
+</html>
